@@ -1,0 +1,105 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- UI LIB (DELTA FRIENDLY)
+local Library = loadstring(game:HttpGet(
+    "https://raw.githubusercontent.com/Roblox-UI-Libs/Kavo-UI-Library/main/source.lua"
+))()
+
+local Window = Library.CreateLib("FoxStyle Hub | 99 Đêm (Delta)", "DarkTheme")
+
+-------------------------------------------------
+-- AUTO FARM
+-------------------------------------------------
+local FarmTab = Window:NewTab("Farm")
+local FarmSection = FarmTab:NewSection("Auto Farm")
+
+local AutoFarm = false
+FarmSection:NewToggle("Auto Farm Enemy", "Delta Safe Auto Farm", function(state)
+    AutoFarm = state
+    while AutoFarm do
+        task.wait(0.4)
+        if not LocalPlayer.Character or not LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then continue end
+
+        for _,enemy in pairs(workspace:GetDescendants()) do
+            if enemy:IsA("Model")
+            and enemy:FindFirstChild("Humanoid")
+            and enemy.Humanoid.Health > 0
+            and enemy:FindFirstChild("HumanoidRootPart") then
+
+                LocalPlayer.Character.HumanoidRootPart.CFrame =
+                    enemy.HumanoidRootPart.CFrame * CFrame.new(0, 0, -2)
+
+                break
+            end
+        end
+    end
+end)
+
+-------------------------------------------------
+-- AUTO COLLECT
+-------------------------------------------------
+local CollectTab = Window:NewTab("Collect")
+local CollectSection = CollectTab:NewSection("Items")
+
+local AutoCollect = false
+CollectSection:NewToggle("Auto Collect", "Tự động nhặt đồ", function(state)
+    AutoCollect = state
+    while AutoCollect do
+        task.wait(0.5)
+        if not LocalPlayer.Character then continue end
+
+        for _,item in pairs(workspace:GetDescendants()) do
+            if item:IsA("Part") and item.Name == "Drop" then
+                LocalPlayer.Character.HumanoidRootPart.CFrame = item.CFrame
+            end
+        end
+    end
+end)
+
+-------------------------------------------------
+-- PLAYER
+-------------------------------------------------
+local PlayerTab = Window:NewTab("Player")
+local PlayerSection = PlayerTab:NewSection("Stats")
+
+PlayerSection:NewSlider("WalkSpeed", "Tốc độ chạy", 150, 16, function(v)
+    if LocalPlayer.Character then
+        LocalPlayer.Character.Humanoid.WalkSpeed = v
+    end
+end)
+
+PlayerSection:NewSlider("JumpPower", "Độ nhảy", 150, 50, function(v)
+    if LocalPlayer.Character then
+        LocalPlayer.Character.Humanoid.JumpPower = v
+    end
+end)
+
+-------------------------------------------------
+-- ANTI AFK
+-------------------------------------------------
+local MiscTab = Window:NewTab("Misc")
+local MiscSection = MiscTab:NewSection("Extra")
+
+MiscSection:NewButton("Anti AFK", "Không bị kick", function()
+    local vu = game:GetService("VirtualUser")
+    LocalPlayer.Idled:Connect(function()
+        vu:Button2Down(Vector2.new(0,0),workspace.CurrentCamera.CFrame)
+        task.wait(1)
+        vu:Button2Up(Vector2.new(0,0),workspace.CurrentCamera.CFrame)
+    end)
+end)
+
+-------------------------------------------------
+-- TELEPORT
+-------------------------------------------------
+local TpTab = Window:NewTab("Teleport")
+local TpSection = TpTab:NewSection("Quick TP")
+
+TpSection:NewButton("TP Spawn", "Về điểm hồi sinh", function()
+    if workspace:FindFirstChild("SpawnLocation") then
+        LocalPlayer.Character.HumanoidRootPart.CFrame =
+            workspace.SpawnLocation.CFrame + Vector3.new(0,3,0)
+    end
+end)
